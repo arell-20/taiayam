@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just For You ❤️</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #fcebe0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.8) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.8) 2px, transparent 2px);
+      background-size: 38px 38px;
+      font-family: "Courier New", Courier, monospace;
+      color: #4a2810;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+
+    /* Dekorasi Doodle Latar Belakang */
+    .doodle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      animation: floatDoodle 4s ease-in-out infinite;
+    }
+    .doodle-smile { top: 6%; right: 16%; width: 46px; }
+    .doodle-burst { top: 20%; left: 10%; width: 54px; animation-delay: 0.8s; }
+    .doodle-star1 { top: 14%; left: 32%; width: 26px; animation-delay: 1.2s; }
+    .doodle-star2 { top: 32%; right: 10%; width: 26px; animation-delay: 0.4s; }
+    .doodle-star3 { bottom: 26%; left: 12%; width: 24px; animation-delay: 1.6s; }
+    .doodle-heart { bottom: 14%; right: 16%; width: 52px; animation-delay: 1s; }
+
+    @keyframes floatDoodle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+
+    /* Tombol Musik Pojok Kiri Atas */
+    #music-btn {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      background: #fffaf6;
+      border: 2px solid #5c3317;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      box-shadow: 0 2px 0 #5c3317;
+    }
+
+    /* Layar Awal (Bubble + Amplop) */
+    #start-screen {
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      cursor: pointer;
+      padding: 20px;
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: #ffffff;
+      border: 2.5px solid #5c3317;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #4a2810;
+      box-shadow: 0 4px 10px rgba(92, 51, 23, 0.08);
+      text-align: center;
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      bottom: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 13px 10px 0;
+      border-style: solid;
+      border-color: #5c3317 transparent transparent;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 8px 0;
+      border-style: solid;
+      border-color: #ffffff transparent transparent;
+    }
+
+    .envelope-wrap {
+      animation: bounceEnvelope 1.6s ease-in-out infinite;
+      transition: transform 0.2s;
+    }
+    .envelope-wrap:active {
+      transform: scale(0.92);
+    }
+
+    @keyframes bounceEnvelope {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Jendela Pop-up Retro */
+    #popup-window {
+      display: none;
+      width: 88%;
+      max-width: 340px;
+      background: #fffaf6;
+      border: 2.5px solid #5c3317;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(92, 51, 23, 0.14);
+      overflow: hidden;
+      z-index: 10;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.82); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .window-bar {
+      background: #f5d6c1;
+      border-bottom: 2.5px solid #5c3317;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .window-close {
+      width: 22px;
+      height: 22px;
+      background: #fffaf6;
+      border: 2px solid #5c3317;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: bold;
+      color: #5c3317;
+      cursor: pointer;
+    }
+
+    .window-content {
+      padding: 24px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      min-height: 190px;
+      justify-content: center;
+    }
+
+    .sticker-box img {
+      width: 115px;
+      height: 115px;
+      object-fit: contain;
+    }
+
+    .sticker-svg {
+      width: 110px;
+      height: 110px;
+      animation: stickerWiggle 1.8s ease-in-out infinite;
+    }
+
+    @keyframes stickerWiggle {
+      0%, 100% { transform: rotate(-3deg) scale(1); }
+      50% { transform: rotate(3deg) scale(1.05); }
+    }
+
+    .ucapan-text {
+      font-size: 15px;
+      font-weight: bold;
+      line-height: 1.5;
+      color: #4a2810;
+      min-height: 24px;
+    }
+
+    .btn-retro {
+      background: #a4c6fa;
+      color: #3b200d;
+      border: 2px solid #5c3317;
+      border-radius: 6px;
+      padding: 6px 26px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #5c3317;
+      transition: transform 0.1s;
+    }
+
+    .btn-retro:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    /* Kotak Input Pesan Balasan */
+    textarea#reply-input {
+      width: 100%;
+      height: 92px;
+      background: #fbe6d8;
+      border: 2px solid #5c3317;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: #4a2810;
+      resize: none;
+      outline: none;
+    }
+
+    textarea#reply-input::placeholder {
+      color: #a67c62;
+    }
+
+    /* Tampilan Riwayat ?pesan */
+    #pesan-viewer {
+      display: none;
+      width: 90%;
+      max-width: 400px;
+      background: #fffaf6;
+      border: 2.5px solid #5c3317;
+      border-radius: 12px;
+      padding: 18px;
+      z-index: 15;
+      max-height: 80dvh;
+      overflow-y: auto;
+    }
+    .pesan-item {
+      border-bottom: 1.5px dashed #d4a98c;
+      padding: 10px 0;
+      font-size: 14px;
+    }
+    .pesan-time {
+      font-size: 11px;
+      color: #8c6249;
+      text-align: right;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Doodle Latar Belakang -->
+  <svg class="doodle doodle-smile" viewBox="0 0 60 60">
+    <circle cx="30" cy="30" r="24" fill="#f7c8a8" stroke="#5c3317" stroke-width="2.5"/>
+    <ellipse cx="22" cy="24" rx="2.5" ry="4" fill="#5c3317"/>
+    <ellipse cx="38" cy="24" rx="2.5" ry="4" fill="#5c3317"/>
+    <path d="M19 35 Q30 45 41 35" fill="none" stroke="#5c3317" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+
+  <svg class="doodle doodle-burst" viewBox="0 0 60 60">
+    <polygon points="30,4 36,18 52,14 43,27 56,36 41,40 45,55 31,45 19,55 21,40 6,36 18,27 10,14 25,18" fill="#f6c1c7"/>
+  </svg>
+
+  <svg class="doodle doodle-star1" viewBox="0 0 40 40">
+    <polygon points="20,3 25,14 37,15 28,23 31,35 20,28 9,35 12,23 3,15 15,14" fill="#f4b68c" stroke="#5c3317" stroke-width="2"/>
+  </svg>
+
+  <svg class="doodle doodle-star2" viewBox="0 0 40 40">
+    <polygon points="20,3 25,14 37,15 28,23 31,35 20,28 9,35 12,23 3,15 15,14" fill="#f4b68c" stroke="#5c3317" stroke-width="2"/>
+  </svg>
+
+  <svg class="doodle doodle-star3" viewBox="0 0 40 40">
+    <polygon points="20,3 25,14 37,15 28,23 31,35 20,28 9,35 12,23 3,15 15,14" fill="#f4b68c" stroke="#5c3317" stroke-width="2"/>
+  </svg>
+
+  <svg class="doodle doodle-heart" viewBox="0 0 64 60">
+    <rect x="6" y="6" width="52" height="38" rx="8" fill="#fffaf6" stroke="#5c3317" stroke-width="2.5"/>
+    <polygon points="24,44 32,54 38,44" fill="#fffaf6" stroke="#5c3317" stroke-width="2.5"/>
+    <path d="M32 34 C32 34 20 26 20 19 C20 15 23 13 26 13 C29 13 31 15 32 17 C33 15 35 13 38 13 C41 13 44 15 44 19 C44 26 32 34 32 34 Z" fill="#f49ca8" stroke="#5c3317" stroke-width="2"/>
+  </svg>
+
+  <!-- Tombol Musik -->
+  <button id="music-btn" title="Putar/Jeda Musik">🎵</button>
+  <audio id="bg-audio" loop></audio>
+
+  <!-- Layar Awal Amplop -->
+  <div id="start-screen" onclick="mulaiSurat()">
+    <div class="speech-bubble" id="teks-hai-box">Hai, ada surat buat kamu nih</div>
+    <div class="envelope-wrap">
+      <svg width="96" height="68" viewBox="0 0 96 68">
+        <rect x="3" y="3" width="90" height="62" rx="8" fill="#f7c8a8" stroke="#5c3317" stroke-width="3"/>
+        <path d="M5 6 L48 38 L91 6" fill="#fbe0cc" stroke="#5c3317" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M5 62 L35 34 M91 62 L61 34" stroke="#5c3317" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Jendela Pop-up Ucapan -->
+  <div id="popup-window">
+    <div class="window-bar">
+      <div class="window-close" onclick="tutupSurat()">✕</div>
+    </div>
+    <div class="window-content" id="window-body"></div>
+  </div>
+
+  <!-- Halaman Riwayat ?pesan (Lokal Browser) -->
+  <div id="pesan-viewer"></div>
+
+  <script>
+    /* ==========================================================
+       AREA EDIT KONTEN (SILAKAN UBAH SESUAI KEINGINAN KAMU)
+       ========================================================== */
+
+    // 1. Teks pembuka di atas amplop
+    const teksHai = "Hai, ada surat buat kamu nih";
+
+    // 2. Daftar slide stiker & ucapan
+    //    - Kamu bisa pakai stiker bawaan ("bawaan1" s/d "bawaan4")
+    //    - Atau ganti dengan nama file gambar/GIF kamu di GitHub (contoh: "stiker1.gif")
+    //    - Boleh isi gambar saja, ucapan saja, atau keduanya!
+    const konten = [
+      {
+        gambar: "bawaan1",
+        ucapan: "Hai Sayang",
+      },
+      {
+        gambar: "bawaan2",
+        ucapan: "Makasih yah udah setia sama aku",
+      },
+      {
+        gambar: "bawaan3",
+        ucapan: "Aku bersyukur punya kamu",
+      },
+      {
+        gambar: "bawaan4",
+      },
+      {
+        ucapan: "I Love You ❤️",
+      },
+    ];
+
+    // 3. Nama file musik MP3 yang diupload ke GitHub (biarkan "" jika pakai melodi bawaan)
+    const musik = "musik.mp3";
+
+    // 4. Nomor WhatsApp kamu (awali dengan 62) agar balasan pesannya langsung terkirim ke WA kamu!
+    const nomorWhatsapp = "6285xxxxxxxxx";
+
+    /* ==========================================================
+       AKHIR AREA EDIT (KODE SISTEM DI BAWAH INI)
+       ========================================================== */
+
+    document.getElementById("teks-hai-box").innerText = teksHai;
+
+    const stikerBawaan = {
+      bawaan1: `<svg class="sticker-svg" viewBox="0 0 120 120">
+        <circle cx="60" cy="64" r="38" fill="#ffe082" stroke="#5c3317" stroke-width="3"/>
+        <polygon points="28,42 24,18 46,30" fill="#ffe082" stroke="#5c3317" stroke-width="3"/>
+        <polygon points="92,42 96,18 74,30" fill="#ffe082" stroke="#5c3317" stroke-width="3"/>
+        <circle cx="60" cy="68" r="28" fill="#ffffff" stroke="#5c3317" stroke-width="2.5"/>
+        <circle cx="49" cy="64" r="3.5" fill="#5c3317"/>
+        <circle cx="71" cy="64" r="3.5" fill="#5c3317"/>
+        <ellipse cx="42" cy="71" rx="5" ry="3" fill="#ff9aa2"/>
+        <ellipse cx="78" cy="71" rx="5" ry="3" fill="#ff9aa2"/>
+        <path d="M55 72 Q60 77 65 72" fill="none" stroke="#5c3317" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`,
+      bawaan2: `<svg class="sticker-svg" viewBox="0 0 140 120">
+        <circle cx="48" cy="66" r="28" fill="#b88463" stroke="#5c3317" stroke-width="3"/>
+        <circle cx="30" cy="44" r="9" fill="#b88463" stroke="#5c3317" stroke-width="3"/>
+        <circle cx="44" cy="64" r="3" fill="#5c3317"/>
+        <circle cx="58" cy="64" r="3" fill="#5c3317"/>
+        <circle cx="92" cy="66" r="28" fill="#ffffff" stroke="#5c3317" stroke-width="3"/>
+        <circle cx="110" cy="44" r="9" fill="#5c3317"/>
+        <circle cx="82" cy="64" r="3" fill="#5c3317"/>
+        <circle cx="96" cy="64" r="3" fill="#5c3317"/>
+        <path d="M70 32 C70 32 58 22 58 15 C58 11 61 9 64 9 C67 9 69 11 70 13 C71 11 73 9 76 9 C79 9 82 11 82 15 C82 22 70 32 70 32 Z" fill="#ff6b81" stroke="#5c3317" stroke-width="2"/>
+      </svg>`,
+      bawaan3: `<svg class="sticker-svg" viewBox="0 0 120 120">
+        <circle cx="34" cy="36" r="11" fill="#5c3317"/>
+        <circle cx="86" cy="36" r="11" fill="#5c3317"/>
+        <circle cx="60" cy="64" r="34" fill="#ffffff" stroke="#5c3317" stroke-width="3"/>
+        <ellipse cx="47" cy="62" rx="6" ry="7" fill="#5c3317"/>
+        <ellipse cx="73" cy="62" rx="6" ry="7" fill="#5c3317"/>
+        <circle cx="48" cy="60" r="2" fill="#ffffff"/>
+        <circle cx="72" cy="60" r="2" fill="#ffffff"/>
+        <path d="M56 72 Q60 76 64 72" fill="none" stroke="#5c3317" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M98 48 C98 48 90 42 90 37 C90 34 92 33 94 33 C96 33 97 34 98 35 C99 34 100 33 102 33 C104 33 106 34 106 37 C106 42 98 48 98 48 Z" fill="#ff6b81"/>
+      </svg>`,
+      bawaan4: `<svg class="sticker-svg" viewBox="0 0 120 120">
+        <path d="M60 98 C60 98 18 70 18 42 C18 28 29 18 42 18 C50 18 57 22 60 29 C63 22 70 18 78 18 C91 18 102 28 102 42 C102 70 60 98 60 98 Z" fill="#ff758f" stroke="#5c3317" stroke-width="3"/>
+        <circle cx="48" cy="52" r="3.5" fill="#5c3317"/>
+        <circle cx="72" cy="52" r="3.5" fill="#5c3317"/>
+        <path d="M54 62 Q60 68 66 62" fill="none" stroke="#5c3317" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`
+    };
+
+    // Cek parameter ?pesan
+    if (window.location.search.includes("pesan")) {
+      document.getElementById("start-screen").style.display = "none";
+      const viewer = document.getElementById("pesan-viewer");
+      viewer.style.display = "block";
+      const dataPesan = JSON.parse(localStorage.getItem("ucapan_pesan") || "[]");
+      if (dataPesan.length === 0) {
+        viewer.innerHTML = "<p><b>Belum ada pesan tersimpan di browser ini.</b></p>";
+      } else {
+        viewer.innerHTML = dataPesan.map(item => `
+          <div class="pesan-item">
+            <div><b>Pesan :</b><br>${item.teks}</div>
+            <div class="pesan-time">${item.waktu}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    let indexSlide = 0;
+    let typingTimer = null;
+    let audioPlaying = false;
+    const bgAudio = document.getElementById("bg-audio");
+    const musicBtn = document.getElementById("music-btn");
+
+    // Melodi Music Box Cadangan jika musik.mp3 belum diupload
+    let fallbackInterval = null;
+    function playFallbackMelody() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 783.99];
+        let step = 0;
+        fallbackInterval = setInterval(() => {
+          if (!audioPlaying) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = notes[step % notes.length];
+          gain.gain.setValueAtTime(0.06, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.55);
+          step++;
+        }, 600);
+      } catch (e) {}
+    }
+
+    function putarMusik() {
+      musicBtn.style.display = "flex";
+      audioPlaying = true;
+      if (musik) {
+        bgAudio.src = musik;
+        bgAudio.play().catch(() => {
+          playFallbackMelody();
+        });
+      } else {
+        playFallbackMelody();
+      }
+    }
+
+    musicBtn.addEventListener("click", () => {
+      audioPlaying = !audioPlaying;
+      musicBtn.innerText = audioPlaying ? "🎵" : "🔇";
+      if (bgAudio.src) {
+        audioPlaying ? bgAudio.play() : bgAudio.pause();
+      }
+    });
+
+    function mulaiSurat() {
+      document.getElementById("start-screen").style.display = "none";
+      document.getElementById("popup-window").style.display = "block";
+      indexSlide = 0;
+      putarMusik();
+      tampilkanSlide();
+    }
+
+    function tutupSurat() {
+      document.getElementById("popup-window").style.display = "none";
+      document.getElementById("start-screen").style.display = "flex";
+    }
+
+    function ketikTeks(el, teks) {
+      clearInterval(typingTimer);
+      el.innerHTML = "";
+      let i = 0;
+      typingTimer = setInterval(() => {
+        if (i < teks.length) {
+          el.innerHTML += teks.charAt(i);
+          i++;
+        } else {
+          clearInterval(typingTimer);
+        }
+      }, 45);
+    }
+
+    function tampilkanSlide() {
+      const body = document.getElementById("window-body");
+
+      if (indexSlide < konten.length) {
+        const item = konten[indexSlide];
+        let htmlStiker = "";
+
+        if (item.gambar) {
+          if (stikerBawaan[item.gambar]) {
+            htmlStiker = `<div class="sticker-box">${stikerBawaan[item.gambar]}</div>`;
+          } else {
+            htmlStiker = `<div class="sticker-box"><img src="${item.gambar}" alt="stiker"></div>`;
+          }
+        }
+
+        const htmlUcapan = item.ucapan ? `<div class="ucapan-text" id="typing-target"></div>` : "";
+
+        body.innerHTML = `
+          ${htmlStiker}
+          ${htmlUcapan}
+          <button class="btn-retro" onclick="slideBerikutnya()">OK</button>
+        `;
+
+        if (item.ucapan) {
+          ketikTeks(document.getElementById("typing-target"), item.ucapan);
+        }
+      } else {
+        // Halaman Input Pesan Balasan
+        body.innerHTML = `
+          <div class="ucapan-text">Ketik pesan disini</div>
+          <textarea id="reply-input" placeholder="Tulis balasan kamu..."></textarea>
+          <button class="btn-retro" onclick="kirimPesan()">Kirim</button>
+        `;
+      }
+    }
+
+    function slideBerikutnya() {
+      indexSlide++;
+      tampilkanSlide();
+    }
+
+    function kirimPesan() {
+      const input = document.getElementById("reply-input").value.trim();
+      if (!input) {
+        alert("Ketik pesannya dulu ya 😊");
+        return;
+      }
+
+      // Simpan ke localStorage untuk cek ?pesan
+      const riwayat = JSON.parse(localStorage.getItem("ucapan_pesan") || "[]");
+      const waktu = new Date().toLocaleString("id-ID");
+      riwayat.push({ teks: input, waktu });
+      localStorage.setItem("ucapan_pesan", JSON.stringify(riwayat));
+
+      // Tampilkan pop-up berhasil dikirim
+      const body = document.getElementById("window-body");
+      body.innerHTML = `
+        <div class="ucapan-text">Pesan berhasil dikirim</div>
+        <div style="font-size: 34px; font-weight: bold;">^‿^</div>
+        <button class="btn-retro" onclick="lanjutWhatsApp('${encodeURIComponent(input)}')">OK</button>
+      `;
+    }
+
+    function lanjutWhatsApp(pesanEncoded) {
+      if (nomorWhatsapp && !nomorWhatsapp.includes("xxx")) {
+        window.location.href = `https://wa.me/${nomorWhatsapp}?text=${pesanEncoded}`;
+      } else {
+        tutupSurat();
+      }
+    }
+  </script>
+</body>
+</html>
